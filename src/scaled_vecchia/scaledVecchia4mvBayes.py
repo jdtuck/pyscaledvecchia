@@ -39,6 +39,7 @@ import hashlib
 import numpy as np
 
 from .gp import ScaledVecchiaGP
+from .mean import sv_mean
 
 
 class _MvBayesScaledVecchiaSamples:
@@ -160,6 +161,15 @@ class MvBayesScaledVecchiaWrapper:
             )
 
         return samples
+
+    def meanPredictor(self, models=None, idxSamples=None):
+        """Fast mean of the fits in `models` (default: this one), given all training runs: see `sv_mean`.
+
+        mvBayes looks for this method. The mean needs no samples, so `idxSamples` is ignored.
+        """
+        models = [self] if models is None else models
+        if all(isinstance(m, MvBayesScaledVecchiaWrapper) for m in models):
+            return sv_mean(models)
 
 
 def scaledVecchia4mvBayes(X, y, **kwargs):

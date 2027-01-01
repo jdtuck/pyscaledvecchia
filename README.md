@@ -173,6 +173,12 @@ See the docstring on `ScaledVecchiaGP` for the full list.
   `var` and `samples`.
 - `ScaledVecchiaGP.sample_joint(X, n_sim=100, m=None)` — convenience wrapper
   returning just the sample paths, shape `(n_sim, len(X))`.
+- `sv_mean(models)` — for callers that need only the mean, at one input at a
+  time and many times over, as a calibration with a fixed emulator does:
+  `sv_mean([gp1, gp2]).predict(X)` has one column per fit (fitted at the same
+  inputs). It conditions on **all** training runs, so it is the exact mean at
+  the fitted parameters, not that of `predict`, which uses the `m_pred`
+  nearest. O(n^3) once, then O(n) compiled.
 - `ScaledVecchiaGP.prepare_joint(X, m=None)` — precomputes the joint
   predictive distribution once and returns a `JointPredictiveCache` with a
   cheap `.sample(n_sim, random_state)`, `.mean`, and `.var`. Use this
